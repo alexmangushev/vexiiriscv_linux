@@ -5,4 +5,5 @@ workarea/
 linux.dtb
 Image
 opensbi.bin
-rootfs.cpio
+rootfs.cpio*
+*RV*
