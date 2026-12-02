@@ -1,92 +1,46 @@
 # Prepare 
-- Install Litex
-- Update boards files from litex-boards
+- Install [Litex](https://github.com/enjoy-digital/litex/wiki/Installation)
+- Update boards files from litex-boards dir
+- Build all through Makefile
+
+# VARS
+- BOARD - `qmtech_kintex7_devboard` or `aliexpress_rk_xcku5p`, default qmtech_kintex7_devboard
+- CPU_VARIANT - `RV64` or `RV32`, default `RV64`
+- CPU_COUNT - count of vexiiriscv cores, default 2
+- VGA - VGA controller, `True` or `False`, default `True`
+- USB - USB controller, `True` or `False`, default `True`
+- ETHERNET - Ethernet controller `True` or `False`, default `True`
+
+# Targets
+- prepare - Prepare dirs and toolchain
+- litex_build - Build SoC and create
+- dt - Compile DT
+- opensbi - Build OpenSBI with DTB
+- buildroot_build - Build Kernel and RootFS
+- clean_litex - Clean
+- clean_software - clean DT and OpenSBI
+- clean_buildroot - clean buildroot dir 
 
 # Create SoC
-- RV32
 ```shell
-mkdir -p workarea; cd workarea;
-python3 -m litex_boards.targets.qmtech_kintex7_devboard --build \
---bus-standard axi \
---cpu-type vexiiriscv --cpu-variant=linux --cpu-count=1 \
---with-video-framebuffer --with-sdcard --with-usb \
---with-ethernet --with-coherent-dma \
---uart-baudrate 115200 --uart-name gpio_serial
-cd ..
-```
-- RV64
-```shell
-mkdir -p workarea; cd workarea;
-python3 -m litex_boards.targets.qmtech_kintex7_devboard --build \
---bus-standard axi \
---cpu-type vexiiriscv --cpu-variant=debian --cpu-count=2 \
---with-video-framebuffer --with-sdcard --with-usb \
---with-ethernet --with-coherent-dma --l2-byte=262144 \
---uart-baudrate 115200 --uart-name gpio_serial
-cd ..
+# set tool, create dirs, build FPGA bitstream and create DT
+make prepare litex_build;
 ```
 
-# Terminal
+# Build OpenSBI
 ```shell
-sudo chown alex:alex /dev/ttyUSB0
-cu -l /dev/ttyUSB0 -s 115200 or litex_term /dev/ttyUSB0;
+# Update DT if it need and compile to DTB
+# Check rootfs size after build and correct initrd in DT.
+# To enable display data in monitor, add to bootargs console=tty0
+make dt;
+# OpenSBI without payload and with DT
+make opensbi;
 ```
 
-# Create dts
+# Buildroot (Kernel + rootFS)
 ```shell
-cd workarea;
-python3 -m litex.tools.litex_json2dts_linux build/qmtech_kintex7_devboard/csr.json > ../dt/linux.dts
-cd ..
-dtc -O dtb -I dts -o ./images/linux.dtb ./dt/linux.dts
+make buildroot_build;
 ```
-
-# Toolchain
-```shell
-mkdir -p tools; cd tools;
-wget https://github.com/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases/download/v12.3.0-2/xpack-riscv-none-elf-gcc-12.3.0-2-linux-x64.tar.gz
-tar -xvzf xpack-riscv-none-elf-gcc-12.3.0-2-linux-x64.tar.gz
-wget https://github.com/riscv-collab/riscv-gnu-toolchain/releases/download/2024.04.12/riscv64-glibc-ubuntu-22.04-gcc-nightly-2024.04.12-nightly.tar.gz
-tar -xvzf riscv64-glibc-ubuntu-22.04-gcc-nightly-2024.04.12-nightly.tar.gz
-cd ..
-```
-
-# OpenSBI
-OpenSBI without payload and with DT
-- RV32
-```shell
-git clone https://github.com/Dolu1990/opensbi.git opensbi_32 --branch upstream
-cd opensbi_32
-make clean
-make CROSS_COMPILE=../tools/riscv/bin/riscv64-unknown-linux-gnu- \
-     PLATFORM=generic \
-     PLATFORM_RISCV_XLEN=32 \
-     PLATFORM_RISCV_ISA=rv32ima_zicsr_zifencei \
-     PLATFORM_RISCV_ABI=ilp32 \
-     FW_FDT_PATH=../images/linux.dtb \
-     FW_JUMP_ADDR=0x40000000  \
-     FW_JUMP_FDT_ADDR=0x40ef0000 \
-     -j$(nproc)
-cp build/platform/generic/firmware/fw_jump.bin ../images/opensbi.bin
-cd ..
-```
-- RV64
-```shell
-git clone https://github.com/riscv-software-src/opensbi.git
-cd opensbi
-make clean
-make CROSS_COMPILE=../tools/riscv/bin/riscv64-unknown-linux-gnu- \
-     PLATFORM=generic \
-     PLATFORM_RISCV_XLEN=64 \
-     PLATFORM_RISCV_ISA=rv64gc_zicsr_zifencei \
-     PLATFORM_RISCV_ABI=lp64d \
-     FW_FDT_PATH=../images/linux.dtb \
-     FW_JUMP_ADDR=0x40000000  \
-     FW_JUMP_FDT_ADDR=0x40ef0000 \
-     -j$(nproc)
-cp build/platform/generic/firmware/fw_jump.bin ../images/opensbi.bin
-cd ..
-```
-
 <!-- # Linux kernel
 ```shell
 git clone git@github.com:Dolu1990/litex-linux.git
@@ -103,33 +57,17 @@ cd ..
 unset CROSS_COMPILE
 ``` -->
 
-# Buildroot (Kernel + rootFS)
-Check rootfs size after build and correct initrd in DT.
-To enable display data in monitor, add to bootargs console=tty0.
-If you want to disable start gui, remove console=tty0 from DT and add empty file to `buildroot_configs_64_gui/board/litex_soc/rootfs_overlay/etc/init.d/S99xdm`
-- RV32
-```shell
-git clone git://git.busybox.net/buildroot
-cd buildroot; git checkout 2025.02.10;
-export CROSS_COMPILE=../tools/riscv/bin/riscv64-unknown-linux-gnu-
-make O=build/basic  BR2_EXTERNAL=../buildroot_configs_32 litex_soc_basic_defconfig
-(cd build/basic/ && make -j$(nproc))
-unset CROSS_COMPILE
-cp ./build/basic/images/rootfs.cpio ../images/rootfs.cpio
-cp ./build/basic/images/Image ../images/Image
-```
-- RV64
-```shell
-git clone git://git.busybox.net/buildroot
-cd buildroot; git checkout 2025.02.10;
-export CROSS_COMPILE=../tools/riscv/bin/riscv64-unknown-linux-gnu-
-make O=build/basic  BR2_EXTERNAL=../buildroot_configs_64_gui litex_soc_basic_defconfig
-(cd build/basic/ && make -j$(nproc))
-unset CROSS_COMPILE
-cp ./build/basic/images/rootfs.cpio ../images/rootfs.cpio
-cp ./build/basic/images/Image ../images/Image
-```
 # Prepare SD
 ```shell
 TODO
+```
+
+# Serial terminal
+```shell
+sudo chown user:user /dev/ttyUSB0
+cu -l /dev/ttyUSBx -s 115200
+```
+or
+```shell
+litex_term /dev/ttyUSBx
 ```

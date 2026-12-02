@@ -126,7 +126,7 @@ clean_buildroot:
 	rm -rf ./$(OUTPUT_DIR)/build/buildroot
 
 
-prepare: ./tools/riscv64-glibc-ubuntu-22.04-gcc-nightly-2024.04.12-nightly.tar.gz ./tools/xpack-riscv-none-elf-gcc-12.3.0-2-linux-x64.tar.gz ./opensbi_32 ./opensbi_64 ./buildroot
+prepare: ./tools/riscv64-glibc-ubuntu-22.04-gcc-nightly-2024.04.12-nightly.tar.gz ./opensbi_32 ./opensbi_64 ./buildroot
 	mkdir -p $(OUTPUT_DIR)
 	mkdir -p $(OUTPUT_DIR)/dt
 	cp boot.json $(OUTPUT_DIR)
@@ -135,11 +135,6 @@ prepare: ./tools/riscv64-glibc-ubuntu-22.04-gcc-nightly-2024.04.12-nightly.tar.g
 	mkdir -p tools; cd tools; \
 	wget https://github.com/riscv-collab/riscv-gnu-toolchain/releases/download/2024.04.12/riscv64-glibc-ubuntu-22.04-gcc-nightly-2024.04.12-nightly.tar.gz \
 	tar -xvzf riscv64-glibc-ubuntu-22.04-gcc-nightly-2024.04.12-nightly.tar.gz
-
-./tools/xpack-riscv-none-elf-gcc-12.3.0-2-linux-x64.tar.gz:
-	mkdir -p tools; cd tools; \
-	wget https://github.com/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases/download/v12.3.0-2/xpack-riscv-none-elf-gcc-12.3.0-2-linux-x64.tar.gz \
-	tar -xvzf xpack-riscv-none-elf-gcc-12.3.0-2-linux-x64.tar.gz
 
 ./opensbi_32:
 	git clone https://github.com/Dolu1990/opensbi.git opensbi_32 --branch upstream
