@@ -59,7 +59,35 @@ unset CROSS_COMPILE
 
 # Prepare SD
 ```shell
-TODO
+export SDCARD=/dev/sda
+export SDCARD_P1=${SDCARD}1
+export SDCARD_P2=${SDCARD}2
+
+# Write the partition table
+(
+echo o
+echo n
+echo p
+echo 1
+echo
+echo +100M
+echo y
+echo n
+echo p
+echo 2
+echo
+echo +300M
+echo y
+echo t
+echo 1
+echo b
+echo p
+echo w
+) | sudo fdisk $SDCARD
+
+sudo mkfs.vfat $SDCARD_P1
+
+# copy boot.json Image opensbi.bin rootfs.cpio to $SDCARD_P1
 ```
 
 # Serial terminal

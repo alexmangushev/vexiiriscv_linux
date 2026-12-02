@@ -87,7 +87,6 @@ all: prepare litex_build dt opensbi buildroot_build
 litex_build: ./$(OUTPUT_DIR)/build/$(BOARD)
 dt: ./$(OUTPUT_DIR)/linux.dtb prepare
 opensbi: ./$(OUTPUT_DIR)/opensbi.bin
-buildroot_build: ./$(OUTPUT_DIR)/rootfs.cpio
 
 # Build board
 ./$(OUTPUT_DIR)/build/$(BOARD):
@@ -100,7 +99,7 @@ buildroot_build: ./$(OUTPUT_DIR)/rootfs.cpio
 	python3 -m litex.tools.litex_json2dts_linux ./$(OUTPUT_DIR)/build/$(BOARD)/csr.json > ./$(OUTPUT_DIR)/dt/linux.dts;
 
 # Build kernel + rootfs
-./$(OUTPUT_DIR)/rootfs.cpio:
+buildroot_build:
 	cd buildroot; \
 	make O=../$(OUTPUT_DIR)/build/buildroot  BR2_EXTERNAL=../$(BUILDROOT_DEFCONFIG_DIR) litex_soc_basic_defconfig; \
 	(cd ../$(OUTPUT_DIR)/build/buildroot && make -j$(8)); \
@@ -108,7 +107,7 @@ buildroot_build: ./$(OUTPUT_DIR)/rootfs.cpio
 	cp ../$(OUTPUT_DIR)/build/buildroot/images/Image ../$(OUTPUT_DIR)/Image;
 
 # Compile DT
-./$(OUTPUT_DIR)/linux.dtb:
+./$(OUTPUT_DIR)/linux.dtb: ./$(OUTPUT_DIR)/dt/linux.dts
 	dtc -O dtb -I dts -o ./$(OUTPUT_DIR)/linux.dtb ./$(OUTPUT_DIR)/dt/linux.dts
 
 # Build OpenSBI
