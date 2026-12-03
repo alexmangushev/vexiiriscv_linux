@@ -77,7 +77,6 @@ _io = [
         Subsignal("data", Pins("AF22 AE22 W21 V21")),
         Subsignal("cmd",  Pins("AF23")),
         Subsignal("clk",  Pins("AE23")),
-        Subsignal("cd",   Pins("D26")), #tmp
         IOStandard("LVCMOS33"),
     ),
 
