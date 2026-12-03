@@ -38,7 +38,6 @@ endif
 
 ifeq ($(CPU_VARIANT),RV32)
     LITEX_CPU_VARIANT := linux
-    LITEX_CACHE :=
     BUILDROOT_DEFCONFIG_DIR := buildroot_configs_32
     OPENSBI_DIR := opensbi_32
     OPENSBI_PARAMS := PLATFORM=generic \
@@ -50,7 +49,6 @@ ifeq ($(CPU_VARIANT),RV32)
     FW_JUMP_FDT_ADDR=0x40ef0000
 else
     LITEX_CPU_VARIANT := debian
-    LITEX_CACHE := --l2-byte=262144
     ifeq ($(VGA),True)
         BUILDROOT_DEFCONFIG_DIR := buildroot_configs_64_gui
     else
@@ -94,7 +92,7 @@ opensbi: ./$(OUTPUT_DIR)/opensbi.bin
 	--bus-standard axi \
 	--cpu-type vexiiriscv --cpu-variant=$(LITEX_CPU_VARIANT) --cpu-count=$(CPU_COUNT) \
 	$(LITEX_VGA) --with-sdcard $(LITEX_USB) \
-	$(LITEX_ETHERNET) --with-coherent-dma $(LITEX_CACHE) \
+	$(LITEX_ETHERNET) --with-coherent-dma \
 	--uart-baudrate 115200 --uart-name $(LITEX_UART_NAME) --output-dir ./$(OUTPUT_DIR)/build/$(BOARD); \
 	python3 -m litex.tools.litex_json2dts_linux ./$(OUTPUT_DIR)/build/$(BOARD)/csr.json > ./$(OUTPUT_DIR)/dt/linux.dts;
 
