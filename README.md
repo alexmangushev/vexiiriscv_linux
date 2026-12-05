@@ -76,7 +76,7 @@ echo n
 echo p
 echo 2
 echo
-echo +300M
+echo +1G
 echo y
 echo t
 echo 1
@@ -86,8 +86,20 @@ echo w
 ) | sudo fdisk $SDCARD
 
 sudo mkfs.vfat $SDCARD_P1
+sudo mkfs.ext4 $SDCARD_P2
 
 # copy boot.json Image opensbi.bin rootfs.cpio to $SDCARD_P1
+```
+
+# Prepare RootFS on SD
+```shell
+# If you whant mount rootfs not from ram
+# Modify bootargs = root/dev/mmcblk0p2 rw
+# Open terminal in $SDCARD_P2
+sudo tar -xzf <path to rootfs.tar.gz> -C .
+
+# on boot.json remove 
+# "rootfs.cpio" : ...
 ```
 
 # Serial terminal

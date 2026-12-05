@@ -100,8 +100,9 @@ opensbi: ./$(OUTPUT_DIR)/opensbi.bin
 buildroot_build:
 	cd buildroot; \
 	make O=../$(OUTPUT_DIR)/build/buildroot  BR2_EXTERNAL=../$(BUILDROOT_DEFCONFIG_DIR) litex_soc_basic_defconfig; \
-	(cd ../$(OUTPUT_DIR)/build/buildroot && make -j$(8)); \
+	(cd ../$(OUTPUT_DIR)/build/buildroot && make -j$(1)); \
 	cp ../$(OUTPUT_DIR)/build/buildroot/images/rootfs.cpio ../$(OUTPUT_DIR)/rootfs.cpio; \
+	cp ../$(OUTPUT_DIR)/build/buildroot/images/rootfs.tar.gz ../$(OUTPUT_DIR)/rootfs.tar.gz; \
 	cp ../$(OUTPUT_DIR)/build/buildroot/images/Image ../$(OUTPUT_DIR)/Image;
 
 # Compile DT
